@@ -5,6 +5,7 @@ import { expandEnergyQuery } from "./expand-query";
 import { rerankByEmbedding, type CategoryBoost } from "./embed";
 import { categorizeQuestion, getCategoryLabel, type QuestionCategory } from "./categorize-question";
 import type { SupportedLanguage } from "./detect-language";
+import { isPriceFocusedQuery, PRICE_SOURCE_DOMAINS } from "./price-intent";
 
 export interface TrustedSearchResult {
   title: string;
@@ -300,8 +301,11 @@ export async function searchTrustedSources(
   const categoryResult = categorizeQuestion(question, language);
   const { category, confidence, priorityBoost, preferredGroups } = categoryResult;
 
-  // Reorder trusted domains: category-preferred groups first
-  const trustedDomains = getTrustedDomainsForCategory(preferredGroups);
+  // Reorder trusted domains: price sources first for price queries,
+  // otherwise category-preferred groups first (Brave 400-char cap).
+  const trustedDomains = isPriceFocusedQuery(question)
+    ? [...new Set([...PRICE_SOURCE_DOMAINS, ...getTrustedDomainsForCategory(preferredGroups)])]
+    : getTrustedDomainsForCategory(preferredGroups);
 
   // ─── Detect freshness for time-sensitive queries ───
   const braveFreshness = detectFreshness(question);

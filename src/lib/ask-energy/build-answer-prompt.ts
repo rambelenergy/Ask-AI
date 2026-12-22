@@ -289,7 +289,7 @@ export function buildAskEnergyPrompt(
   const langName = LANGUAGE_NAMES[language];
   const noResultsMessage = NO_RESULTS_MESSAGES[language];
 
-  if (results.length === 0) {
+  if (results.length === 0 && (!livePriceData || livePriceData.length === 0)) {
     const today = new Date();
     const todayFormatted = today.toLocaleDateString("en-US", {
       weekday: "long",
@@ -343,7 +343,11 @@ export function buildAskEnergyPrompt(
     ? `INSTRUCTIONS: Answer the question in ${langName}. Provide a COMPREHENSIVE, DETAILED answer — not a brief summary. Use multiple paragraphs. Draw from ALL provided sources, favoring official institutional sources (Priority 1-3) as primary references. When news agencies (Priority 4) and official sources both cover the same topic, cite the official source. CHECK THE "Source age" on each result — if the newest source is more than 3 days older than today's date (${todayISO}), clearly tell the user the data may be outdated. CRITICAL: NEVER calculate, average, or synthesize numbers. Quote ONLY exact numbers that appear verbatim in the source content. If sources show different values, list each with its [Source N] reference — do NOT combine them. Every number must be traceable to a specific source. Include a "Sources" section at the end listing only the sources you actually referenced. Stay on topic — do not change the subject. Do not invent facts.`
     : `INSTRUCTIONS: Answer the question in ${langName}. Provide a COMPREHENSIVE, DETAILED answer — not a brief summary. Use the search results below. CHECK THE "Source age" on each result — if the newest source is more than 3 days older than today's date (${todayISO}), tell the user the data may be outdated. CRITICAL: NEVER calculate, average, or synthesize numbers. Quote ONLY exact numbers that appear verbatim in the source content. If sources show different values, list each with its [Source N] reference. Include a disclaimer that these are from general web search. Include a "Sources" section at the end. Stay on topic — do not change the subject. Do not invent facts.`;
 
-  const sourceLabel = allTrusted ? "Trusted Source Results" : "General Web Search Results";
+  const sourceLabel = results.length === 0
+    ? "Live-Fetched Price Data"
+    : allTrusted
+      ? "Trusted Source Results"
+      : "General Web Search Results";
 
   // Add priority context to help the AI understand source hierarchy
   const priorityContext = allTrusted

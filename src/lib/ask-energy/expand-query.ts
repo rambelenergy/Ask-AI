@@ -1,5 +1,6 @@
 import type { SupportedLanguage } from "./detect-language";
 import { matchGlossaryEntries, getGlossaryExpansions, getGlossaryTerms } from "./energy-glossary";
+import { isPriceFocusedQuery, getPriceSearchQueries } from "./price-intent";
 
 /**
  * Expand short/broad user questions into energy-focused search queries.
@@ -71,6 +72,12 @@ export function expandEnergyQuery(userQuestion: string, language?: SupportedLang
       queries.push(q);
     }
   };
+
+  // Short price/commodity queries: stay on price intent, do not append Algeria/Europe.
+  if (isPriceFocusedQuery(trimmed)) {
+    for (const pq of getPriceSearchQueries(trimmed)) addUnique(pq);
+    return queries.slice(0, 4);
+  }
 
   // Step 0: Check glossary for known energy terms (pipelines, companies, etc.)
   const glossaryMatches = matchGlossaryEntries(trimmed);

@@ -13,6 +13,7 @@ import {
 } from "@/lib/ask-energy/detect-language";
 import { getTrustedDomains } from "@/lib/ask-energy/trusted-sources";
 import { fetchLivePrices } from "@/lib/ask-energy/fetch-live-prices";
+import { isPriceFocusedQuery } from "@/lib/ask-energy/price-intent";
 
 const MAX_QUESTION_LENGTH = 500;
 const MAX_HISTORY_LENGTH = 10;
@@ -65,6 +66,7 @@ function debugLog(label: string, data: unknown) {
 
 /** Check if a question is too broad (short, no specific entity) */
 function isTooBroad(question: string): boolean {
+  if (isPriceFocusedQuery(question)) return false;
   const trimmed = question.trim();
   const words = trimmed.split(/\s+/);
   if (words.length <= 1) return true;
@@ -172,7 +174,8 @@ export async function POST(request: Request): Promise<Response> {
       // ─── Live-fetch dynamic price pages for multi-source comparison ───
       // ALWAYS include all three primary sources (EIA, OilPrice, TradingEcon) for price queries
       const allUrls = searchResults.map((r) => r.url);
-      const hasPriceQuery = /\b(price|prices?|cost|today|now|current|latest|harga|minyak|petroleum|precio|prix|prezzo|preis|سعر|أسعار|سعر\s+النفط)/i.test(question);
+      const hasPriceQuery = isPriceFocusedQuery(question) ||
+        /\b(price|prices?|cost|today|now|current|latest|harga|minyak|petroleum|precio|prix|prezzo|preis|سعر|أسعار|سعر\s+النفط)/i.test(question);
       if (hasPriceQuery) {
         const primarySources = [
           'https://www.eia.gov/todayinenergy/prices.php',
@@ -210,22 +213,34 @@ export async function POST(request: Request): Promise<Response> {
         enqueue({ p: "live_price", count: 0 });
       }
 
-      // ─── No results from any source ───
-      if (searchResults.length === 0) {
+      // ─── No results from any source AND no live price data ───
+      if (searchResults.length === 0 && livePriceData.length === 0) {
         enqueue({ error: "No relevant information found for your question. Please try rephrasing or asking about a different energy topic." });
         controller.close();
         return;
       }
 
       // ─── Build sources for response ───
-      const sources = searchResults.map((r) => ({
-        title: r.title,
-        url: r.url,
-        domain: r.domain,
-        priorityGroup: r.priorityGroup,
-        trusted: r.trusted,
-        priority: r.priority,
-      }));
+      const sources = [
+        ...searchResults.map((r) => ({
+          title: r.title,
+          url: r.url,
+          domain: r.domain,
+          priorityGroup: r.priorityGroup,
+          trusted: r.trusted,
+          priority: r.priority,
+        })),
+        ...(searchResults.length === 0
+          ? livePriceData.map((lp) => ({
+              title: new URL(lp.url).hostname.replace(/^www\./, ""),
+              url: lp.url,
+              domain: new URL(lp.url).hostname.replace(/^www\./, ""),
+              priorityGroup: "Live price source",
+              trusted: true,
+              priority: 4,
+            }))
+          : []),
+      ];
 
       // ─── Build prompt & call AI ───
       const { system, user } = buildAskEnergyPrompt(question, searchResults, language, livePriceData);
