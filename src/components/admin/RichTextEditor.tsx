@@ -46,7 +46,7 @@ export function RichTextEditor({ value, onChange, placeholder, label, height = "
     return (
       <div className="space-y-2">
         {label && (
-          <div className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted-soft)]">{label}</div>
+          <div className="cms-label mb-2">{label}</div>
         )}
         <div
           className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-sm text-[var(--muted-soft)]"
@@ -61,9 +61,9 @@ export function RichTextEditor({ value, onChange, placeholder, label, height = "
   return (
     <div className="space-y-2">
       {label && (
-        <div className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-[var(--muted-soft)]">{label}</div>
+        <div className="cms-label mb-2">{label}</div>
       )}
-      <div className="rich-editor-wrapper rounded-lg border border-[var(--line)] bg-[var(--paper)] overflow-hidden">
+      <div className="rich-editor-wrapper rounded-lg border border-[var(--line)] bg-[var(--paper)] overflow-hidden focus-within:border-[var(--green)] focus-within:ring-[3px] focus-within:ring-[var(--green)]/10">
         <QuillEditor
           theme="snow"
           value={value}

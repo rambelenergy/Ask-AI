@@ -60,21 +60,21 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--muted-soft)]">
+              <label htmlFor="email" className="cms-label mb-1.5">
                 Email
               </label>
               <input
                 id="email" type="email" required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="cms-input w-full rounded-lg border border-[var(--line)] bg-[var(--paper)] px-4 py-2.5 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] focus:border-[var(--green)] focus:outline-none"
+                className="cms-input"
                 placeholder="admin@rambelenergy.com"
                 autoComplete="email"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--muted-soft)]">
+              <label htmlFor="password" className="cms-label mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -82,14 +82,15 @@ export default function LoginPage() {
                   id="password" type={showPassword ? "text" : "password"} required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="cms-input w-full rounded-lg border border-[var(--line)] bg-[var(--paper)] px-4 py-2.5 pr-10 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-soft)] focus:border-[var(--green)] focus:outline-none"
+                  className="cms-input"
                   placeholder="Enter your password"
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted-soft)] transition hover:text-[var(--foreground)]"
+                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>

@@ -83,7 +83,8 @@ export function AiSummarizerPanel() {
           onChange={(e) => { setText(e.target.value); if (error) setError(null); }}
           placeholder="Paste article text, research notes, or any content you want summarized..."
           rows={10}
-          className={`cms-input w-full resize-y rounded-lg border bg-[#f8faf9] px-4 py-3 text-[14px] leading-relaxed text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none ${isOverLimit ? "border-red-300" : "border-slate-200"}`}
+          aria-invalid={isOverLimit}
+          className="cms-input cms-textarea"
         />
 
         {isOverLimit && (

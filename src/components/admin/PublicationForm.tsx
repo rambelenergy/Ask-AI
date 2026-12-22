@@ -169,54 +169,55 @@ export function PublicationForm({ action, initialData, existingCategories, exist
 
       {/* Title & Slug */}
       <div className="grid gap-5 md:grid-cols-[1.5fr_1fr]">
-        <CmsField label="Publication Title" hint="Required">
+        <CmsField label="Title" htmlFor="title" required>
           <input
             id="title" name="title" type="text" required
             defaultValue={initialData?.title}
             onChange={(e) => setTitle(e.target.value)}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] font-medium text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Enter publication title"
           />
         </CmsField>
 
-        <CmsField label="Slug" hint="Auto-generated from title">
+        <CmsField label="Slug" hint="Read-only" htmlFor="slug">
           <input
             id="slug" name="slug" type="text" required
             value={slug}
             readOnly
-            className="cms-input w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-[13px] font-mono text-slate-500 cursor-not-allowed focus:outline-none"
+            placeholder="Auto-generated from title"
+            className="cms-input"
           />
         </CmsField>
       </div>
 
       {/* Excerpt */}
-      <CmsField label="Short Description" hint="Shown on cards">
+      <CmsField label="Excerpt" hint="Shown on cards, about 160 chars" htmlFor="excerpt">
         <textarea
           id="excerpt" name="excerpt" rows={3}
           defaultValue={initialData?.excerpt}
-          className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none resize-y"
+          className="cms-input cms-textarea"
           placeholder="Brief publication description"
         />
       </CmsField>
 
       {/* Type, Category, Region, Author */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        <CmsField label="Type">
+        <CmsField label="Type" htmlFor="pub_type" required>
           <select
             id="pub_type" name="pub_type" required
             defaultValue={initialData?.pub_type || ""}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input cms-select"
           >
             <option value="">Select type...</option>
             {PUBLICATION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </CmsField>
 
-        <CmsField label="Category">
+        <CmsField label="Category" htmlFor="category">
           <input
             id="category" name="category" type="text" list="pub-categories"
             defaultValue={initialData?.category}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Energy Security"
           />
           <datalist id="pub-categories">
@@ -224,11 +225,11 @@ export function PublicationForm({ action, initialData, existingCategories, exist
           </datalist>
         </CmsField>
 
-        <CmsField label="Region">
+        <CmsField label="Region" htmlFor="region">
           <input
             id="region" name="region" type="text" list="pub-regions"
             defaultValue={initialData?.region}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Algeria / Europe"
           />
           <datalist id="pub-regions">
@@ -236,11 +237,11 @@ export function PublicationForm({ action, initialData, existingCategories, exist
           </datalist>
         </CmsField>
 
-        <CmsField label="Author">
+        <CmsField label="Author" htmlFor="author">
           <input
             id="author" name="author" type="text"
             defaultValue={initialData?.author}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Mr. Ramdane"
           />
         </CmsField>
@@ -294,13 +295,13 @@ export function PublicationForm({ action, initialData, existingCategories, exist
       </CmsField>
 
       {/* External URL */}
-      <CmsField label="External URL">
+      <CmsField label="External URL" htmlFor="external_url">
         <div className="relative">
           <Link2 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             id="external_url" name="external_url" type="url"
             defaultValue={initialData?.external_url}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input cms-input-with-icon"
             placeholder="https://example.com/source"
           />
         </div>
@@ -318,13 +319,13 @@ export function PublicationForm({ action, initialData, existingCategories, exist
       </div>
 
       {/* AI Summary */}
-      <CmsField label="AI Summary" hint="Auto-generated from content">
+      <CmsField label="AI Summary" hint="Auto-generated from content" htmlFor="summarize">
         <div className="space-y-3 rounded-lg border border-slate-200 bg-[#f8faf9] p-4">
           <textarea
             id="summarize" rows={4}
             value={summarize}
             onChange={(e) => setSummarize(e.target.value)}
-            className="w-full resize-y rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input cms-textarea"
             placeholder="AI-generated summary. You can edit or regenerate."
           />
           <button
@@ -341,13 +342,13 @@ export function PublicationForm({ action, initialData, existingCategories, exist
       {/* Status */}
       <CmsField label="Status">
         <div className="flex gap-5 pt-1">
-          <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-700">
+          <label className="cms-choice">
             <input type="radio" name="status" value="draft" defaultChecked={!initialData || initialData.status === "draft"} className="h-4 w-4 accent-[var(--green)]" />
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-amber-400" /> Draft
             </span>
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-700">
+          <label className="cms-choice">
             <input type="radio" name="status" value="published" defaultChecked={initialData?.status === "published"} className="h-4 w-4 accent-[var(--green)]" />
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500" /> Published

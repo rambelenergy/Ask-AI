@@ -32,15 +32,16 @@ export function ProfileSummarizeForm({
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="summarize" value={summarize} />
 
-      <div className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
+      <label htmlFor="profile-summarize" className="cms-label mb-2">
         About Summarize (Profile Section)
-      </div>
+      </label>
 
       <textarea
+        id="profile-summarize"
         value={summarize}
         onChange={(e) => setSummarize(e.target.value)}
         rows={6}
-        className="w-full border border-slate-200 bg-[#f8faf9] px-4 py-3 text-sm leading-relaxed text-slate-700 focus:border-[#0b5f4d] focus:outline-none"
+        className="cms-input cms-textarea"
       />
 
       {state.success && (

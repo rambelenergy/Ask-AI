@@ -40,22 +40,24 @@ function ObjectFields({
     <div className="space-y-4">
       {Object.entries(content).map(([key, value]) => (
         <div key={key}>
-          <div className="mb-1.5 text-[12px] font-semibold capitalize text-slate-600">
+          <label htmlFor={`field-${key}`} className="cms-label mb-1.5 capitalize">
             {key.replace(/_/g, " ")}
-          </div>
+          </label>
           {isLongField(key) ? (
             <textarea
+              id={`field-${key}`}
               value={value}
               onChange={(e) => onChange(key, e.target.value)}
               rows={4}
-              className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] leading-relaxed text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none resize-y"
+              className="cms-input cms-textarea"
             />
           ) : (
             <input
+              id={`field-${key}`}
               type="text"
               value={value}
               onChange={(e) => onChange(key, e.target.value)}
-              className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none"
+              className="cms-input"
             />
           )}
         </div>
@@ -81,22 +83,24 @@ function ArrayFields({
           <div className="space-y-3">
             {Object.entries(item).map(([key, value]) => (
               <div key={key}>
-                <div className="mb-1.5 text-[12px] font-semibold capitalize text-slate-600">
+                <label htmlFor={`item-${index}-${key}`} className="cms-label mb-1.5 capitalize">
                   {key.replace(/_/g, " ")}
-                </div>
+                </label>
                 {isLongField(key) ? (
                   <textarea
+                    id={`item-${index}-${key}`}
                     value={value}
                     onChange={(e) => onChange(index, key, e.target.value)}
                     rows={3}
-                    className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] leading-relaxed text-slate-700 focus:border-[var(--green)] focus:outline-none resize-y"
+                    className="cms-input cms-textarea"
                   />
                 ) : (
                   <input
+                    id={`item-${index}-${key}`}
                     type="text"
                     value={value}
                     onChange={(e) => onChange(index, key, e.target.value)}
-                    className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+                    className="cms-input"
                   />
                 )}
               </div>

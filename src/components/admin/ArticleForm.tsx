@@ -131,32 +131,33 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
 
       {/* Title & Slug row */}
       <div className="grid gap-5 md:grid-cols-[1.5fr_1fr]">
-        <CmsField label="Title" hint="Required">
+        <CmsField label="Title" htmlFor="title" required>
           <input
             id="title" name="title" type="text" required
             defaultValue={initialData?.title}
             onChange={(e) => setTitle(e.target.value)}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] font-medium text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Article title"
           />
         </CmsField>
 
-        <CmsField label="Slug" hint="Auto-generated from title">
+        <CmsField label="Slug" hint="Read-only" htmlFor="slug">
           <input
             id="slug" name="slug" type="text" required
             value={slug}
             readOnly
-            className="cms-input w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-[13px] font-mono text-slate-500 cursor-not-allowed focus:outline-none"
+            placeholder="Auto-generated from title"
+            className="cms-input"
           />
         </CmsField>
       </div>
 
       {/* Excerpt */}
-      <CmsField label="Excerpt" hint="Shown on cards and listings">
+      <CmsField label="Excerpt" hint="Shown on cards, about 160 chars" htmlFor="excerpt">
         <textarea
           id="excerpt" name="excerpt" rows={3}
           defaultValue={initialData?.excerpt}
-          className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 placeholder:text-slate-400 focus:border-[var(--green)] focus:outline-none resize-y"
+          className="cms-input cms-textarea"
           placeholder="Brief summary for listing cards"
         />
       </CmsField>
@@ -199,13 +200,13 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
       </div>
 
       {/* AI Summary */}
-      <CmsField label="AI Summary" hint="Auto-generated from content">
+      <CmsField label="AI Summary" hint="Auto-generated from content" htmlFor="summarize">
         <div className="space-y-3 rounded-lg border border-slate-200 bg-[#f8faf9] p-4">
           <textarea
             id="summarize" rows={4}
             value={summarize}
             onChange={(e) => setSummarize(e.target.value)}
-            className="w-full resize-y rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input cms-textarea"
             placeholder="AI-generated summary. You can edit or regenerate."
           />
           <button
@@ -221,11 +222,11 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
 
       {/* Category, Author, Source */}
       <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
-        <CmsField label="Category">
+        <CmsField label="Category" htmlFor="category">
           <input
             id="category" name="category" type="text" list="categories"
             defaultValue={initialData?.category}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Energy Security"
           />
           <datalist id="categories">
@@ -233,22 +234,22 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
           </datalist>
         </CmsField>
 
-        <CmsField label="Author">
+        <CmsField label="Author" htmlFor="author">
           <input
             id="author" name="author" type="text"
             defaultValue={initialData?.author}
-            className="cms-input w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+            className="cms-input"
             placeholder="Mr. Ramdane"
           />
         </CmsField>
 
-        <CmsField label="Source URL">
+        <CmsField label="Source URL" htmlFor="source_url">
           <div className="relative">
             <Link2 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               id="source_url" name="source_url" type="url"
               defaultValue={initialData?.source_url}
-              className="cms-input w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-[14px] text-slate-700 focus:border-[var(--green)] focus:outline-none"
+              className="cms-input cms-input-with-icon"
               placeholder="https://source.com/report"
             />
           </div>
@@ -259,7 +260,7 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
         <CmsField label="Status">
           <div className="flex gap-5 pt-1">
-            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-700">
+            <label className="cms-choice">
               <input
                 type="radio" name="status" value="draft"
                 defaultChecked={!initialData || initialData.status === "draft"}
@@ -270,7 +271,7 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
                 Draft
               </span>
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-slate-700">
+            <label className="cms-choice">
               <input
                 type="radio" name="status" value="published"
                 defaultChecked={initialData?.status === "published"}
@@ -284,7 +285,7 @@ export function ArticleForm({ action, initialData, existingCategories }: Article
           </div>
         </CmsField>
 
-        <label className="flex cursor-pointer items-center gap-2 pb-1 text-[14px] text-slate-700">
+        <label className="cms-choice pb-1">
           <input
             type="checkbox" name="is_featured"
             defaultChecked={initialData?.is_featured}
