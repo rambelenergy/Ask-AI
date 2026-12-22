@@ -185,7 +185,7 @@ Copy Supabase project URL and keys to `.env.local`
 
 ### First Login
 1. Create admin user in Supabase Auth dashboard
-2. Navigate to `/admin/login`
+2. Navigate to `/admin/access-7f3a9c2e` (secret admin login URL; `/admin/login` returns 404)
 3. Sign in with admin credentials
 
 ### Managing Articles
@@ -244,7 +244,7 @@ Copy Supabase project URL and keys to `.env.local`
 | `src/lib/ai/openrouter.ts` | OpenRouter AI integration |
 | `src/app/api/ai/ask/route.ts` | AI Q&A backend |
 | `src/app/api/ai/summarize/route.ts` | Article summary backend |
-| `src/app/admin/login/page.tsx` | Admin login |
+| `src/app/admin/access-7f3a9c2e/page.tsx` | Admin login (secret URI) |
 | `src/app/admin/layout.tsx` | Protected admin shell |
 | `src/data/articles.ts` | Sample/demo article data |
 | `src/data/homepage.ts` | Homepage content data |

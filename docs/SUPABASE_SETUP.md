@@ -187,7 +187,7 @@ npm run dev
 - Verify tables exist in Database → Tables
 
 ### "Unauthorized" when accessing admin
-- Sign in at `/admin/login`
+- Sign in at `/admin/access-7f3a9c2e` (secret admin login URL; `/admin/login` returns 404)
 - Check user exists in Authentication → Users
 - Verify email is confirmed
 

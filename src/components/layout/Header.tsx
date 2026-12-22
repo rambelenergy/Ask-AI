@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { User, LogOut, LayoutDashboard, ChevronDown, Menu, X } from "lucide-react";
+import { LogOut, LayoutDashboard, ChevronDown, Menu, X } from "lucide-react";
 import { navItems } from "@/data/homepage";
 import { LanguageSwitcher } from "@/components/language/language-switcher";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
@@ -199,15 +199,7 @@ export function Header() {
                 </div>
               )}
             </div>
-          ) : (
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--navy)] px-5 py-2 text-[13px] font-semibold text-[var(--navy)] transition-all hover:bg-[var(--navy)] hover:text-white hover:shadow-md"
-            >
-              <User size={14} />
-              {t("nav.login")}
-            </Link>
-          )}
+          ) : null}
         </div>
 
         {/* Mobile menu toggle */}
@@ -307,16 +299,7 @@ export function Header() {
                     {t("nav.signOut")}
                   </button>
                 </div>
-              ) : (
-                <Link
-                  href="/admin/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--navy)] px-4 py-3 text-[14px] font-semibold text-[var(--navy)] transition-all hover:bg-[var(--navy)] hover:text-white"
-                >
-                  <User size={16} />
-                  {t("nav.login")}
-                </Link>
-              )}
+              ) : null}
             </div>
           </nav>
         </>

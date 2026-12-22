@@ -5,6 +5,7 @@ import { generateSlug } from "@/lib/slug";
 import type { ActionResult } from "@/types/article";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { ADMIN_LOGIN_PATH } from "@/lib/admin-login-path";
 const { deleteImageFromServer } = await import("@/lib/storage-server");
 
 async function requireAuth() {
@@ -13,7 +14,7 @@ async function requireAuth() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect("/admin/login");
+    redirect(ADMIN_LOGIN_PATH);
   }
   return user;
 }

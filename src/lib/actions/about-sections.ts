@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { ADMIN_LOGIN_PATH } from "@/lib/admin-login-path";
 
 async function requireAuth() {
   const supabase = await createClient();
@@ -10,7 +11,7 @@ async function requireAuth() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect("/admin/login");
+    redirect(ADMIN_LOGIN_PATH);
   }
   return user;
 }

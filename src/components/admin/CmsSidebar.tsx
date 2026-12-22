@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { ADMIN_LOGIN_PATH } from "@/lib/admin-login-path";
 
 const sidebarItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -33,7 +34,7 @@ export function CmsSidebar() {
   async function handleLogout() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    window.location.href = "/admin/login";
+    window.location.href = ADMIN_LOGIN_PATH;
   }
 
   return (
