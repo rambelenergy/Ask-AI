@@ -69,6 +69,17 @@ function countMatches(text: string, indicators: string[]): number {
   return score;
 }
 
+function isClearlyEnglish(text: string): boolean {
+  const trimmed = text.trim();
+  if (!/^[\x20-\x7E]*$/.test(trimmed)) return false;
+  return (
+    countMatches(trimmed, FRENCH_INDICATORS) === 0 &&
+    countMatches(trimmed, SPANISH_INDICATORS) === 0 &&
+    countMatches(trimmed, ITALIAN_INDICATORS) === 0 &&
+    countMatches(trimmed, GERMAN_INDICATORS) === 0
+  );
+}
+
 function detectHeuristic(text: string): SupportedLanguage {
   const trimmed = text.trim();
   if (!trimmed) return "Unknown";
@@ -111,6 +122,11 @@ export async function detectQuestionLanguage(
   // If heuristic is confident and AI not forced, use it directly
   if (!opts?.forceAi && heuristic !== "English" && heuristic !== "Unknown") {
     return heuristic;
+  }
+
+  // Skip the AI confirmation call for plain ASCII English with no foreign indicators
+  if (!opts?.forceAi && heuristic === "English" && isClearlyEnglish(text)) {
+    return "English";
   }
 
   // For English/Unknown, or when forceAi is set: confirm via AI model

@@ -6,10 +6,11 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 import type { Language, TranslationKey } from "@/lib/i18n/types";
 import { DEFAULT_LANGUAGE, LANGUAGES } from "@/lib/i18n/types";
-import { t as translate } from "@/lib/i18n/translations";
+import { getTranslations, loadTranslations, type TranslationMap } from "@/lib/i18n/translations";
 
 const STORAGE_KEY = "rambelenergy-lang";
 
@@ -31,23 +32,47 @@ export function useLanguage(): LanguageContextValue {
   return useContext(LanguageContext);
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(DEFAULT_LANGUAGE);
+function subscribeLanguage(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
 
-  // Hydrate from localStorage on mount
+function getLanguageSnapshot(): Language {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored && LANGUAGES.some((l) => l.code === stored)) return stored as Language;
+  } catch {
+    // localStorage unavailable
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+function getServerLanguage(): Language {
+  return DEFAULT_LANGUAGE;
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const storedLanguage = useSyncExternalStore(
+    subscribeLanguage,
+    getLanguageSnapshot,
+    getServerLanguage
+  );
+  const [override, setOverride] = useState<Language | null>(null);
+  const language = override ?? storedLanguage;
+  const [map, setMap] = useState<TranslationMap>(() => getTranslations(DEFAULT_LANGUAGE));
+
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && LANGUAGES.some((l) => l.code === stored)) {
-        setLanguageState(stored as Language);
-      }
-    } catch {
-      // localStorage unavailable; use default
-    }
-  }, []);
+    let cancelled = false;
+    loadTranslations(language).then((loaded) => {
+      if (!cancelled) setMap(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
 
   const setLanguage = useCallback((lang: Language) => {
-    setLanguageState(lang);
+    setOverride(lang);
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
@@ -68,8 +93,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     language,
     setLanguage,
     t: useCallback(
-      (key: TranslationKey) => translate(language, key),
-      [language]
+      (key: TranslationKey) => map[key] ?? getTranslations(DEFAULT_LANGUAGE)[key] ?? key,
+      [map]
     ),
     dir,
   };

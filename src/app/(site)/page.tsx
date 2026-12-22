@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { ArticleCarousel } from "@/components/content/ArticleCarousel";
 import { HomeSlogan } from "@/components/home/HomeSlogan";
@@ -17,16 +18,19 @@ import {
 } from "@/data/homepage";
 
 export default async function HomePage() {
-  const [pipelineBlock, missionBlock, focusBlock, ctaBlock, profileSection] =
-    await Promise.all([
-      getSiteContentByKey("homepage_pipeline_highlight"),
-      getSiteContentByKey("homepage_mission"),
-      getSiteContentByKey("homepage_energy_focus"),
-      getSiteContentByKey("contact_cta"),
-      getAboutSectionByKey("profile"),
-    ]);
-
-  const [articles] = await Promise.all([
+  const [
+    pipelineBlock,
+    missionBlock,
+    focusBlock,
+    ctaBlock,
+    profileSection,
+    articles,
+  ] = await Promise.all([
+    getSiteContentByKey("homepage_pipeline_highlight"),
+    getSiteContentByKey("homepage_mission"),
+    getSiteContentByKey("homepage_energy_focus"),
+    getSiteContentByKey("contact_cta"),
+    getAboutSectionByKey("profile"),
     getPublishedArticles(),
   ]);
 
@@ -108,12 +112,12 @@ export default async function HomePage() {
         <div className="container-page grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           {/* Portrait */}
           <div className="img-frame aspect-[3/4] max-h-[520px]">
-            <img
-              src="/about.jpeg"
+            <Image
+              src="/about.webp"
               alt="Professional portrait of Ramdane Belamri"
-              className="h-full w-full object-cover"
-              loading="lazy"
-              decoding="async"
+              fill
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-cover"
             />
           </div>
 

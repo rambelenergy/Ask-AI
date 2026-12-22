@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ChevronLeft,
   ChevronRight,
@@ -31,24 +32,20 @@ export function ArticleCarousel({ articles }: ArticleCarouselProps) {
   const [isPaused, setIsPaused] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const lastTickRef = useRef(Date.now());
 
   const goNext = useCallback(() => {
     setCurrent((c) => (c === articles.length - 1 ? 0 : c + 1));
     setProgress(0);
-    lastTickRef.current = Date.now();
   }, [articles.length]);
 
   const goPrev = useCallback(() => {
     setCurrent((c) => (c === 0 ? articles.length - 1 : c - 1));
     setProgress(0);
-    lastTickRef.current = Date.now();
   }, [articles.length]);
 
   const goTo = useCallback((i: number) => {
     setCurrent(i);
     setProgress(0);
-    lastTickRef.current = Date.now();
   }, []);
 
   // Progress ticker — smooth every 100ms
@@ -71,8 +68,7 @@ export function ArticleCarousel({ articles }: ArticleCarouselProps) {
     intervalRef.current = setInterval(() => {
       setCurrent((c) => (c === articles.length - 1 ? 0 : c + 1));
       setProgress(0);
-      lastTickRef.current = Date.now();
-    }, AUTOPLAY_MS);
+      }, AUTOPLAY_MS);
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
@@ -88,8 +84,7 @@ export function ArticleCarousel({ articles }: ArticleCarouselProps) {
       onMouseLeave={() => {
         setIsPaused(false);
         setProgress(0);
-        lastTickRef.current = Date.now();
-      }}
+          }}
     >
       {/* ── Main card ── */}
       <div className="relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--paper)] shadow-sm transition-shadow duration-500 group-hover/carousel:shadow-lg">
@@ -166,15 +161,15 @@ export function ArticleCarousel({ articles }: ArticleCarouselProps) {
                 </div>
 
                 {/* ═══ RIGHT: Image ═══ */}
-                <div className="relative order-first overflow-hidden md:order-last">
+                <div className="relative order-first h-[220px] overflow-hidden md:order-last md:h-full">
                   {hasImage ? (
                     <>
-                      <img
+                      <Image
                         src={a.cover_image_url!}
                         alt={a.title}
-                        className="h-[220px] w-full object-cover md:h-full"
-                        loading="lazy"
-                        decoding="async"
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover"
                       />
                       {/* Gradient overlays */}
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--navy)]/70 via-[var(--navy)]/10 to-transparent md:bg-gradient-to-l md:from-[var(--navy)]/60 md:via-transparent md:to-transparent" />

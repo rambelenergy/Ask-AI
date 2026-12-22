@@ -318,8 +318,8 @@ export async function searchTrustedSources(
   const langFreshness = braveFreshness ? (freshnessMap[braveFreshness] ?? "noLimit") : "noLimit";
 
   // ─── Phase 1: Run Brave (site: filter) + LangSearch in parallel ───
-  let braveRaw: LangSearchResult[] = [];
-  let langRaw: LangSearchResult[] = [];
+  const braveRaw: LangSearchResult[] = [];
+  const langRaw: LangSearchResult[] = [];
   const domainsFound = new Set<string>();
 
   // Brave search (trusted domains only, with freshness)

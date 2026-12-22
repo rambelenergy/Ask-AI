@@ -140,5 +140,46 @@ assert.ok(limited.reduce((n, h) => n + h.content.length, 0) <= 6000);
 assert.ok(limited[limited.length - 1].content.startsWith("turn-9 "));
 assert.equal(longHistory[9].content, limited[limited.length - 1].content, "kept turn must not be truncated");
 
+// 8. Batched embeddings: one HTTP request for question + all results
+const { rerankByEmbedding } = await import(path.join(out, "embed.mjs"));
+const origFetch = globalThis.fetch;
+const origKey = process.env.OPENAI_API_KEY;
+let embedCalls = 0;
+let embedInputs = 0;
+process.env.OPENAI_API_KEY = "test-key";
+globalThis.fetch = async (_url, init) => {
+  embedCalls++;
+  const body = JSON.parse(init.body);
+  embedInputs = body.input.length;
+  return new Response(JSON.stringify({
+    data: body.input.map((_, i) => ({ index: i, embedding: i === 0 || i === 2 ? [1, 0] : [0, 1] })),
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+};
+const ranked = await rerankByEmbedding("oil price", [
+  { title: "low", snippet: "x", priority: 6 },
+  { title: "high", snippet: "x", priority: 2 },
+]);
+assert.equal(embedCalls, 1, "embeddings must be batched into one request");
+assert.equal(embedInputs, 3, "question + 2 results in one input array");
+assert.equal(ranked[0].title, "high", "priority weighting still applies");
+
+// 9. Clear ASCII English skips AI language call; ambiguous text still confirms
+const { detectQuestionLanguage } = await import(path.join(out, "detect-language.mjs"));
+let detectCalls = 0;
+globalThis.fetch = async () => {
+  detectCalls++;
+  return new Response(JSON.stringify({ choices: [{ message: { content: "Italian" } }] }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+};
+assert.equal(await detectQuestionLanguage("oil price"), "English");
+assert.equal(detectCalls, 0, "plain English must not call detection LLM");
+assert.equal(await detectQuestionLanguage("The role of energia in Algeria"), "Italian");
+assert.equal(detectCalls, 1, "ambiguous unaccented text must still call detection LLM");
+globalThis.fetch = origFetch;
+if (origKey === undefined) delete process.env.OPENAI_API_KEY;
+else process.env.OPENAI_API_KEY = origKey;
+
 fs.rmSync(out, { recursive: true, force: true });
-console.log("PASS: Ask Energy price intent + prompt budget (7 groups)");
+console.log("PASS: Ask Energy price intent, prompt budget, optimizations (9 groups)");

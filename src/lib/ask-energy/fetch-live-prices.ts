@@ -109,12 +109,6 @@ export async function fetchLivePrices(
     }
   }
   
-  // Debug: log what we're about to fetch
-  if (process.env.NODE_ENV === 'development') {
-    console.log('[fetchLivePrices] input URLs:', urls.length, 'matched:', targets.length);
-    console.log('[fetchLivePrices] targets:', targets.slice(0, 5).join('\n  '));
-  }
-  
   const finalTargets = targets.slice(0, 5);
   if (finalTargets.length === 0) return [];
 
@@ -131,7 +125,7 @@ export async function fetchLivePrices(
 
 function extractReadableText(html: string): string {
   // Strip scripts, styles, and excessive whitespace
-  let text = html
+  const text = html
     .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
     .replace(/<[^>]+>/g, " ")

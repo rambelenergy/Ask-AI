@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -122,11 +123,13 @@ export function Header() {
           className="group flex shrink-0 items-center gap-3 transition-opacity hover:opacity-85"
           onClick={isHome ? (e) => { e.preventDefault(); window.location.href = "/"; } : undefined}
         >
-          <img
+          <Image
             src="/logo.png"
             alt="RamBelEnergy"
+            width={856}
+            height={572}
+            priority
             className="site-logo h-10 w-auto transition-transform duration-300 group-hover:scale-[1.02]"
-            fetchPriority="high"
           />
           <span className="hidden text-lg font-bold tracking-[-0.03em] text-[var(--navy)] sm:block">
             RamBelEnergy

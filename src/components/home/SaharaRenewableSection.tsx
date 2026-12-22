@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { T } from "@/components/language/t";
 import { Sun, ArrowRight } from "lucide-react";
 
@@ -33,13 +34,13 @@ export function SaharaRenewableSection() {
 
           {/* Right: Sahara image */}
           <div className="order-1 lg:order-2">
-            <div className="relative overflow-hidden rounded-xl border border-[var(--line)]">
-              <img
+            <div className="relative h-[340px] overflow-hidden rounded-xl border border-[var(--line)] sm:h-[420px]">
+              <Image
                 src="/sahara-energy.jpeg"
                 alt="Sahara desert solar energy potential"
-                className="h-[340px] w-full object-cover sm:h-[420px]"
-                loading="lazy"
-                decoding="async"
+                fill
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="object-cover"
               />
               {/* Labels overlay */}
               <div className="absolute bottom-5 left-5 z-10">

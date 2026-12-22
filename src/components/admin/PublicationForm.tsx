@@ -75,12 +75,6 @@ export function PublicationForm({ action, initialData, existingCategories, exist
     }
   }, [state.success, router, initialData]);
 
-  useEffect(() => {
-    if (title) {
-      setSlug(generateSlug(title));
-    }
-  }, [title]);
-
   async function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -173,7 +167,10 @@ export function PublicationForm({ action, initialData, existingCategories, exist
           <input
             id="title" name="title" type="text" required
             defaultValue={initialData?.title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setSlug(generateSlug(e.target.value));
+            }}
             className="cms-input"
             placeholder="Enter publication title"
           />

@@ -64,7 +64,7 @@ function debugLog(label: string, data: unknown) {
             : typeof data === "object" && data !== null
               ? JSON.stringify(data).slice(0, 200)
               : String(data);
-    console.log(`[AskEnergy] label:`, preview);
+    console.log(`[AskEnergy] ${label}:`, preview);
   }
 }
 

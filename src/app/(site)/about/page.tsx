@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -76,12 +77,12 @@ export default async function AboutPage() {
           <div className="grid gap-8 lg:grid-cols-[0.72fr_1.28fr]">
             {/* Portrait */}
             <figure className="img-frame aspect-[3/4] max-h-[540px]">
-              <img
-                src="/about.jpeg"
+              <Image
+                src="/about.webp"
                 alt="Professional portrait of Ramdane Belamri"
-                className="h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
+                fill
+                sizes="(max-width: 1024px) 100vw, 30vw"
+                className="object-cover"
               />
             </figure>
 

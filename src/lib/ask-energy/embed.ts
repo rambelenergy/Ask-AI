@@ -35,14 +35,14 @@ function getEmbeddingModel(): string {
 }
 
 /**
- * Get a single embedding vector for a text.
- * Returns null if the API is unavailable.
+ * Get embedding vectors for multiple texts in one request.
+ * Returns null entries on failure or missing vectors.
  */
-export async function embedText(text: string): Promise<number[] | null> {
+export async function embedTexts(texts: string[]): Promise<(number[] | null)[]> {
   const apiKey = process.env.OPENAI_API_KEY;
   const baseUrl = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
 
-  if (!apiKey) return null;
+  if (!apiKey || texts.length === 0) return texts.map(() => null);
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8_000);
@@ -56,24 +56,37 @@ export async function embedText(text: string): Promise<number[] | null> {
       },
       body: JSON.stringify({
         model: getEmbeddingModel(),
-        input: text.slice(0, 2048), // reasonable truncation
+        input: texts.map((text) => text.slice(0, 2048)),
       }),
       signal: controller.signal,
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) return texts.map(() => null);
 
-    const data = await response.json();
-    const vector = data.data?.[0]?.embedding;
-
-    if (!Array.isArray(vector) || vector.length === 0) return null;
-
-    return vector;
+    const data = await response.json() as {
+      data?: { index?: number; embedding?: number[] }[];
+    };
+    const vectors = data.data ?? [];
+    return texts.map((_, i) => {
+      const entry = vectors.find((v) => (v.index ?? i) === i);
+      return Array.isArray(entry?.embedding) && entry.embedding.length > 0
+        ? entry.embedding
+        : null;
+    });
   } catch {
-    return null;
+    return texts.map(() => null);
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+/**
+ * Get a single embedding vector for a text.
+ * Returns null if the API is unavailable.
+ */
+export async function embedText(text: string): Promise<number[] | null> {
+  const [vector] = await embedTexts([text]);
+  return vector;
 }
 
 /**
@@ -126,18 +139,17 @@ export async function rerankByEmbedding<T extends RankableResult>(
 ): Promise<T[]> {
   if (results.length <= 1) return results;
 
-  const questionEmbedding = await embedText(question);
-  if (!questionEmbedding) return results; // fallback: keep original order
-
   // Create text representations for each result
   const texts = results.map((r) => {
     const body = r.summary ?? r.snippet ?? r.title;
     return `${r.title} ${body}`.slice(0, 2048);
   });
 
-  // Embed all result texts in parallel
-  const embeddingPromises = texts.map((t) => embedText(t));
-  const resultEmbeddings = await Promise.all(embeddingPromises);
+  // Question + all results in one batched embedding request
+  const embeddings = await embedTexts([question, ...texts]);
+  const questionEmbedding = embeddings[0];
+  if (!questionEmbedding) return results; // fallback: keep original order
+  const resultEmbeddings = embeddings.slice(1);
 
   // Compute combined scores: semantic similarity × priority weight × category boost
   const scored = results.map((r, i) => {

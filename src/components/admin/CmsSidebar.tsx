@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
@@ -70,9 +71,11 @@ export function CmsSidebar() {
             className="shrink-0 transition-transform hover:scale-105"
             aria-label="Back to homepage"
           >
-            <img
+            <Image
               src="/logo.png"
               alt="RamBelEnergy"
+              width={856}
+              height={572}
               className="h-9 w-auto bg-[#eef2ef] rounded-sm p-1"
             />
           </Link>

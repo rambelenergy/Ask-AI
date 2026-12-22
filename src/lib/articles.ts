@@ -8,24 +8,21 @@ export async function getArticleCounts(): Promise<{
 }> {
   const supabase = await createClient();
 
-  const { count: total } = await supabase
-    .from("articles")
-    .select("*", { count: "exact", head: true });
+  const [{ count: total }, { count: published }] = await Promise.all([
+    supabase.from("articles").select("*", { count: "exact", head: true }),
+    supabase
+      .from("articles")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "published"),
+  ]);
 
-  const { count: published } = await supabase
-    .from("articles")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "published");
-
-  const { count: drafts } = await supabase
-    .from("articles")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "draft");
+  const totalCount = total ?? 0;
+  const publishedCount = published ?? 0;
 
   return {
-    total: total ?? 0,
-    published: published ?? 0,
-    drafts: drafts ?? 0,
+    total: totalCount,
+    published: publishedCount,
+    drafts: Math.max(0, totalCount - publishedCount),
   };
 }
 

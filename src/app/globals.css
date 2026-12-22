@@ -493,6 +493,7 @@ a {
    ══════════════════════════════════════ */
 
 .img-frame {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--card-radius);

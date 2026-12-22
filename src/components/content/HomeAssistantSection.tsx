@@ -1,8 +1,28 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { AskEnergyChat } from "@/components/ask-energy/AskEnergyChat";
 
 export function HomeAssistantSection() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [loadVideo, setLoadVideo] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       className="border-y border-white/5 py-10 sm:py-20 lg:py-16"
@@ -27,8 +47,11 @@ export function HomeAssistantSection() {
           <div className="mx-auto w-full max-w-[260px] lg:max-w-none shrink-0">
             <div className="relative overflow-hidden rounded-[2rem] border-2 border-white/15 bg-black shadow-2xl shadow-black/40">
               <video
-                src="/demo.mp4"
-                autoPlay
+                ref={videoRef}
+                src={loadVideo ? "/demo.mp4" : undefined}
+                poster="/demo-poster.jpg"
+                preload="none"
+                autoPlay={loadVideo}
                 muted
                 loop
                 playsInline

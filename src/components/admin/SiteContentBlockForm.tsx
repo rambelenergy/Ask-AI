@@ -30,7 +30,7 @@ function isLongField(key: string): boolean {
   return /description|text|summarize|body|content|note/i.test(key);
 }
 
-function useRichText(key: string): boolean {
+function isRichText(key: string): boolean {
   return /description|text|summarize|body|content/i.test(key);
 }
 
@@ -48,7 +48,7 @@ function ObjectFields({
           <label htmlFor={`field-${key}`} className="cms-label mb-1.5 capitalize">
             {key.replace(/_/g, " ")}
           </label>
-          {useRichText(key) ? (
+          {isRichText(key) ? (
             <RichTextEditor
               value={value}
               onChange={(v) => onChange(key, v)}

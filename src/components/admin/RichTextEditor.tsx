@@ -32,13 +32,13 @@ type RichTextEditorProps = {
 };
 
 export function RichTextEditor({ value, onChange, placeholder, label, height = "320px" }: RichTextEditorProps) {
-  const [QuillEditor, setQuillEditor] = useState<any>(null);
+  const [QuillEditor, setQuillEditor] = useState<typeof import("react-quill-new").default | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
     import("react-quill-new").then((mod) => {
       setQuillEditor(() => mod.default);
+      setMounted(true);
     });
   }, []);
 

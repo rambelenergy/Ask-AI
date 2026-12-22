@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { focusAreas, navItems } from "@/data/homepage";
 import { getSiteContentByKey } from "@/lib/site-content";
 import { Mail, Globe, MapPin, ArrowUpRight } from "lucide-react";
@@ -22,13 +23,13 @@ export async function Footer() {
           {/* Brand column */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-3 transition-opacity hover:opacity-85">
-              <img
-                src="/logo.png"
-                alt="RamBelEnergy"
-                className="h-9 w-auto brightness-0 invert"
-                loading="lazy"
-                decoding="async"
-              />
+              <Image
+                            src="/logo.png"
+                            alt="RamBelEnergy"
+                            width={856}
+                            height={572}
+                            className="h-9 w-auto brightness-0 invert"
+                          />
               <span className="text-xl font-bold tracking-[-0.02em]">RamBelEnergy</span>
             </Link>
             <p className="mt-5 max-w-sm text-[14px] leading-[1.75] text-slate-300">

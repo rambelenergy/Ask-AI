@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronRight, ExternalLink, Sun, Map } from "lucide-react";
 import { T } from "@/components/language/t";
 
@@ -55,13 +56,13 @@ export default function GlobalMapPage() {
             </div>
 
             {/* Visual card */}
-            <div className="relative overflow-hidden rounded-xl border border-[var(--line)]">
-              <img
+            <div className="relative h-[260px] overflow-hidden rounded-xl border border-[var(--line)] sm:h-[320px]">
+              <Image
                 src="/global-map.jpeg"
                 alt="Global Solar Atlas — solar resource mapping"
-                className="h-[260px] w-full object-cover sm:h-[320px]"
-                loading="lazy"
-                decoding="async"
+                fill
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="object-cover"
               />
               {/* Bottom bar */}
               <div className="border-t border-[var(--line)] bg-white px-5 py-3 text-center text-xs text-[var(--muted)]">
