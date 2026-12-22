@@ -14,9 +14,11 @@ import {
 import { getTrustedDomains } from "@/lib/ask-energy/trusted-sources";
 import { fetchLivePrices } from "@/lib/ask-energy/fetch-live-prices";
 import { isPriceFocusedQuery } from "@/lib/ask-energy/price-intent";
+import { limitHistoryChars } from "@/lib/ask-energy/history-limit";
 
 const MAX_QUESTION_LENGTH = 500;
 const MAX_HISTORY_LENGTH = 10;
+const MAX_HISTORY_CHARS = 6000;
 const BRAVE_QUERY_CHAR_LIMIT = 400;
 
 interface AskEnergyRequest {
@@ -32,7 +34,7 @@ function sanitizeHistory(
   history: { role: string; content: string }[] | undefined
 ): { role: "user" | "assistant"; content: string }[] {
   if (!Array.isArray(history)) return [];
-  return history
+  const valid = history
     .filter(
       (h) =>
         h &&
@@ -45,6 +47,8 @@ function sanitizeHistory(
       role: h.role as "user" | "assistant",
       content: h.content.trim().slice(0, 2000),
     }));
+
+  return limitHistoryChars(valid, MAX_HISTORY_CHARS);
 }
 
 /** Development-only debug logging */

@@ -105,5 +105,40 @@ assert.equal(prompt.noResultsMessage.length > 0, true);
 const emptyPrompt = buildAskEnergyPrompt("random topic", [], "English", []);
 assert.ok(emptyPrompt.user.includes("No search results were found"));
 
+// 6. Prompt budget: all 12 sources + exact prices kept, prose bounded
+const budgetResults = Array.from({ length: 12 }, (_, i) => ({
+  title: `Energy report ${i + 1} on Algeria Europe gas cooperation`,
+  url: `https://example-${i}.org/reports/2026/energy-outlook`,
+  domain: `example-${i}.org`,
+  priority: 4,
+  priorityGroup: "International Energy & Research Organizations",
+  trusted: true,
+  snippet: "Lorem ipsum dolor sit amet consectetur adipiscing elit. ".repeat(12),
+}));
+const budgetLive = [{
+  url: "https://www.eia.gov/todayinenergy/prices.php",
+  fetchedAt: new Date().toISOString(),
+  content: "Live crude oil market text. ".repeat(80),
+  extracted: { date: "Today", prices: [{ label: "Brent", value: "$90.39", change: "-2.4%" }] },
+}];
+const budgetPrompt = buildAskEnergyPrompt("oil price", budgetResults, "English", budgetLive);
+assert.ok(budgetResults.every((r) => budgetPrompt.user.includes(r.url)), "all 12 sources must remain");
+assert.ok(budgetPrompt.user.includes("$90.39") && budgetPrompt.user.includes("-2.4%"), "exact live prices must remain");
+assert.ok(budgetPrompt.system.includes("NEVER calculate") && budgetPrompt.system.includes("Sources"), "guardrails preserved");
+assert.ok(budgetPrompt.system.length < 3000, `system prompt too large: ${budgetPrompt.system.length}`);
+assert.ok(budgetPrompt.user.length < 14000, `user prompt too large: ${budgetPrompt.user.length}`);
+
+// 7. History budget drops oldest whole turns without truncating kept turns
+const { limitHistoryChars } = await import(path.join(out, "history-limit.mjs"));
+const longHistory = Array.from({ length: 10 }, (_, i) => ({
+  role: i % 2 ? "assistant" : "user",
+  content: `turn-${i} ` + "x".repeat(1990),
+}));
+const limited = limitHistoryChars(longHistory, 6000);
+assert.ok(limited.length > 0 && limited.length < longHistory.length);
+assert.ok(limited.reduce((n, h) => n + h.content.length, 0) <= 6000);
+assert.ok(limited[limited.length - 1].content.startsWith("turn-9 "));
+assert.equal(longHistory[9].content, limited[limited.length - 1].content, "kept turn must not be truncated");
+
 fs.rmSync(out, { recursive: true, force: true });
-console.log("PASS: Ask Energy price intent (5 groups)");
+console.log("PASS: Ask Energy price intent + prompt budget (7 groups)");
