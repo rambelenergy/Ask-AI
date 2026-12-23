@@ -11,7 +11,7 @@ import { FocusAreaCard } from "@/components/content/FocusAreaCard";
 import { HomeAssistantSection } from "@/components/content/HomeAssistantSection";
 import { T } from "@/components/language/t";
 import { getSiteContentByKey } from "@/lib/site-content";
-import { getAboutSectionByKey } from "@/lib/about-sections";
+import { getAboutPageContent, getProfileBiography } from "@/lib/about-sections";
 import { getPublishedArticles } from "@/lib/articles";
 import {
   focusAreas as fallbackFocusAreas,
@@ -20,34 +20,25 @@ import {
 export default async function HomePage() {
   const [
     pipelineBlock,
-    missionBlock,
     focusBlock,
     ctaBlock,
-    profileSection,
+    about,
     articles,
   ] = await Promise.all([
     getSiteContentByKey("homepage_pipeline_highlight"),
-    getSiteContentByKey("homepage_mission"),
     getSiteContentByKey("homepage_energy_focus"),
     getSiteContentByKey("contact_cta"),
-    getAboutSectionByKey("profile"),
+    getAboutPageContent(),
     getPublishedArticles(),
   ]);
 
   const pipeline = pipelineBlock?.content_json as Record<string, string> | undefined;
-  const mission = missionBlock?.content_json as Record<string, string> | undefined;
   const focusAreas = focusBlock?.content_json as Array<{ title: string; description: string }> | undefined;
   const cta = ctaBlock?.content_json as Record<string, string> | undefined;
-  const summarize =
-    profileSection?.content_json && typeof profileSection.content_json.summarize === "string"
-      ? profileSection.content_json.summarize
-      : "";
+  const { profile, mission } = about;
+  const biographyText = getProfileBiography(profile);
 
   const focusList = focusAreas?.length ? focusAreas : fallbackFocusAreas;
-
-  const profileSummarize =
-    summarize ||
-    "Born in Sétif, Algeria, Ramdane Belamri is a journalist, PhD holder, and analyst focusing on energy, geopolitics, sustainability, and Euro-African cooperation. With over twenty-five years of experience across print, television, and digital media, he has built a career combining journalism and academic research. He earned a PhD in Media and Communication Sciences from the University of Algiers 3 and is currently pursuing an international doctoral degree at the University of Seville.";
 
   const ctaTitle = cta?.title || "Research, Media & Strategic Energy Collaboration";
   const ctaDesc =
@@ -124,15 +115,15 @@ export default async function HomePage() {
           {/* Content */}
           <div className="lg:py-4">
             <p className="eyebrow mb-4"><T k="home.about.eyebrow" /></p>
-            <h2 className="heading-lg"><T k="home.about.heading" /></h2>
+            <h2 className="heading-lg">{profile.title}</h2>
 
-            <p className="mt-6 text-xl font-medium leading-[1.75] text-[var(--navy)]">
-              {profileSummarize}
-            </p>
+            <div
+              className="mt-6 body-base leading-[1.85] [&_p+p]:mt-4"
+              dangerouslySetInnerHTML={{ __html: biographyText }}
+            />
 
             <p className="mt-5 body-base max-w-xl">
-              {mission?.text ||
-                "RamBelEnergy aims to provide professional analysis, research, and strategic insight on Algeria–Europe energy relations, with a focus on gas infrastructure, energy security, solar energy, sustainability, and future cooperation between Africa and Europe."}
+              {mission.text}
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">

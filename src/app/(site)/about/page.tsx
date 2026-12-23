@@ -5,56 +5,16 @@ import { ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { CTASection } from "@/components/content/CTASection";
-import { getAllAboutSections } from "@/lib/about-sections";
-import { aboutContent } from "@/data/about";
+import { getAboutPageContent, getProfileBiography } from "@/lib/about-sections";
 import { T } from "@/components/language/t";
 
 export const metadata: Metadata = {
   title: "About",
 };
 
-type ProfileContent = {
-  title: string;
-  biography?: string;
-  sumarize?: string;
-  summarize?: string;
-  replacement_note?: string;
-  identities: { title: string }[];
-};
-
-type MissionContent = {
-  title: string;
-  text: string;
-  points: { title: string; description: string }[];
-};
-
-type ValueItem = {
-  title: string;
-  description: string;
-};
-
-type FutureVisionContent = {
-  text: string;
-  badge: string;
-  note: string;
-};
-
 export default async function AboutPage() {
-  const sections = await getAllAboutSections();
-
-  const sectionMap = sections.reduce<Record<string, Record<string, unknown>>>((acc, section) => {
-    acc[section.section_key] = section.content_json as Record<string, unknown>;
-    return acc;
-  }, {});
-
-  const profile = (sectionMap.profile as ProfileContent) || aboutContent.profile;
-  const mission = (sectionMap.mission as MissionContent) || aboutContent.mission;
-  const values = Array.isArray(sectionMap.values)
-    ? (sectionMap.values as ValueItem[])
-    : aboutContent.values;
-  const futureVision = (sectionMap.future_vision as FutureVisionContent) || aboutContent.futureVision;
-
-  const biographyText = profile.biography || profile.sumarize || "";
+  const { profile, mission, values, futureVision } = await getAboutPageContent();
+  const biographyText = getProfileBiography(profile);
 
   return (
     <>
